@@ -69,7 +69,7 @@ Sanity saves your work **automatically and continuously** as a **draft** — the
 
 > **Tip**
 >
-> Remember from **The Content Model**: publishing doesn't instantly change the live site — a build has to run first. See **How Content Reaches the Site**.
+> Remember from **The Content Model**: publishing doesn't instantly change the live site. The site rebuilds once a week, on Monday at 07:00 UTC. See **How Content Reaches the Site**.
 
 > **Tip**
 >

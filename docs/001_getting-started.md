@@ -11,6 +11,22 @@ This is the content management system for [whygriefmatters.org](https://whygrief
 >
 > If you are new to Sanity, it might be worth [reading what the platform is](https://www.sanity.io/docs/getting-started/the-sanity-content-operating-system-an-introduction) to give yourself a good foundation on the concepts discussed throughout these guides
 
+## Getting access
+
+The Studio lives at **[cms.whygriefmatters.org](https://cms.whygriefmatters.org)**. Bookmark it.
+
+1. **Request an account.** Email the technical lead, Dan Chambers, at [dan@whygriefmatters.org](mailto:dan@whygriefmatters.org). Include the email address you'd like to sign in with.
+2. **Accept the invitation.** You'll receive an email invitation from Sanity. Follow the link and sign in with Google, GitHub, or an email and password. Use the same email address the invitation was sent to.
+3. **Open the Studio.** Go to [cms.whygriefmatters.org](https://cms.whygriefmatters.org) and sign in. You should land on this list of guides.
+
+New Content Editors are given the **TODO: confirm role name** role in Sanity. It lets you create, edit, publish and delete content, but not change the project's settings or content model.
+
+If you sign in and see a message that you don't have access, your invitation may not have been accepted yet, or you may have signed in with a different email address. Contact the technical lead.
+
+> **Important**
+>
+> There is no separate practice area. **Everything you publish in the Studio is real content** and will appear on [whygriefmatters.org](https://whygriefmatters.org) after the next site build. Drafts are safe: nobody outside the team sees them until they're published. If you want to experiment, create a draft and discard it afterwards.
+
 ## Finding your way around the Studio
 
 Sanity Studio is split into three main areas:
@@ -47,16 +63,17 @@ Read them roughly in order if you're new; dip in as needed once you're comfortab
 - **Adding & Editing a Resource** — the day-to-day workflow, field by field.
 - **Tagging & Classification** — the editorial heart of the project.
 - **AI Assist Features** — working with the automated AI Content Editor.
+- **Reviewing AI Drafts** — finding and approving the changes the AI proposes.
 - **Writing Descriptions & Titles** — voice and tone for a grieving audience.
 - **Images & Accessibility** — alt text and image licensing.
 - **Page Building** — composing hand-built pages (a more advanced task).
-- **How Content Reaches the Site** — publishing, builds, and why changes aren't
-  instant.
+- **How Content Reaches the Site** — publishing, the weekly build, and why changes
+  aren't instant.
 - **Glossary & FAQ** — quick reference for terms and common questions.
 
 ## Who to ask
 
-- Questions about **what a tag means or where a boundary lies** go to the project's
-  **editorial lead** — taxonomy scope is an editorial decision.
-- Questions about a **missing field or type, a slug change, or a build/technical
-  problem** go to a **developer**.
+- **Editorial lead: TODO name and contact.** Ask them about **what a tag means or where a boundary lies**, whether a resource belongs on the site, and AI prompt hints. Taxonomy scope is an editorial decision.
+- **Technical lead: Dan Chambers ([dan@whygriefmatters.org](mailto:dan@whygriefmatters.org)).** Contact them about access to the Studio, a **missing field or type, a slug change, an urgent site build, or anything that looks broken**.
+
+Elsewhere in these guides, "a developer" means the technical lead unless you've been told otherwise.
