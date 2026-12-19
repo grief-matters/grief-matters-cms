@@ -35,7 +35,7 @@ A quick reference for the terms and questions that come up most often.
 
 **Portable Text / Rich Text** — formatted text (bold, italics, lists, links), as opposed to the plain-text fields used for resource descriptions.
 
-**Static generation / build** — the process that turns your published content into the fixed pages served to visitors. Changes go live at the _next build_, not the instant you publish.
+**Static generation / build** — the process that turns your published content into the fixed pages served to visitors. It runs weekly, on Monday at 07:00 UTC. Changes go live at the _next build_, not the instant you publish.
 
 ### Project terms
 
@@ -55,7 +55,7 @@ A quick reference for the terms and questions that come up most often.
 
 **I published a change but I don't see it on the live site.**
 
-_The site updates at the next build, not instantly. Confirm the document is published (not just drafted), then wait for the next build. If it's clearly overdue, ask a developer. See **How Content Reaches the Site**._
+_The site rebuilds once a week, on Monday at 07:00 UTC, not instantly. Confirm the document is published (not just drafted), then wait for the next Monday build. If it's urgent, such as a changed crisis line number, ask the technical lead for a manual build. See **How Content Reaches the Site**._
 
 **A resource is missing from a page it should be on.**
 
@@ -84,4 +84,6 @@ _The content model is owned by the developers. Flag it rather than working aroun
 **Who do I ask about…?**
 
 - _What a tag means / where a boundary lies_ → the editorial lead.
-- _A missing field or type, a build problem, a slug change_ → a developer.
+- _Studio access, a missing field or type, a build problem, a slug change_ → the technical lead.
+
+See **Getting Started** for names and contact details.

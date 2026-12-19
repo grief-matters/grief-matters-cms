@@ -23,11 +23,11 @@ On a schedule, it:
 4. Writes any suggested corrections — to the description, tags, and so on — into a **draft** for a human to approve.
 5. On the resource types that support it, proposes a **Quality Score** with written notes.
 
-When you next open a resource with a pending AI draft, you'll see the proposed changes waiting. Review them the same way you'd review your own draft before publishing.
+When you next open a resource with a pending AI draft, you'll see the proposed changes waiting. **Reviewing AI Drafts** explains how to find these drafts and how to accept, adjust or reject each change.
 
 ## The fields in the AI group
 
-These live on the **AI** tab of a resource (on Essential Service they sit under Access Restrictions).
+These live on the **AI** tab of a resource (on Essential Service they sit under Access Restrictions). The exceptions are **Quality Score** and **Quality Score Notes**, which are on the **Classification** tab.
 
 ### Flagged for AI Review
 
@@ -47,7 +47,7 @@ Filled in **automatically** by the AI when _it_ decides to disable checking for 
 
 ### Quality Score
 
-On some resource types (Article, Blog, Story, Forum, Peer Support, Printed Material, and others) the AI proposes a quality rating. The scale:
+On six resource types (Article, Blog, Story, Forum, Peer Support and Printed Material) the AI proposes a quality rating. The scale:
 
 | Score    | Meaning                  |
 | -------- | ------------------------ |

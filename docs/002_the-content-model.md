@@ -77,7 +77,7 @@ The relationships between documents are what make this a _model_ and not just a 
 
 ## How this maps to the live site
 
-The site is **statically generated**: at build time, the project reads all the published content out of Sanity and turns it into a set of fixed web pages. There's no live database call when a visitor loads a page. As such its important to remember that **changes aren't instant.** Publishing in the Studio doesn't immediately change the live site — a build has to run first.
+The site is **statically generated**: at build time, the project reads all the published content out of Sanity and turns it into a set of fixed web pages. There's no live database call when a visitor loads a page. As such its important to remember that **changes aren't instant.** Publishing in the Studio doesn't immediately change the live site — a build has to run first, and that happens once a week.
 
 > See **How Content Reaches the Site** for the full picture.
 
