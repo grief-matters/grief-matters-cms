@@ -19,7 +19,7 @@ The Studio lives at **[cms.whygriefmatters.org](https://cms.whygriefmatters.org)
 2. **Accept the invitation.** You'll receive an email invitation from Sanity. Follow the link and sign in with Google, GitHub, or an email and password. Use the same email address the invitation was sent to.
 3. **Open the Studio.** Go to [cms.whygriefmatters.org](https://cms.whygriefmatters.org) and sign in. You should land on this list of guides.
 
-New Content Editors are given the **TODO: confirm role name** role in Sanity. It lets you create, edit, publish and delete content, but not change the project's settings or content model.
+New Content Editors are given the **Editor** role in Sanity. It lets you create, edit, publish and delete content, but not change the project's settings or content model.
 
 If you sign in and see a message that you don't have access, your invitation may not have been accepted yet, or you may have signed in with a different email address. Contact the technical lead.
 
@@ -73,7 +73,7 @@ Read them roughly in order if you're new; dip in as needed once you're comfortab
 
 ## Who to ask
 
-- **Editorial lead: TODO name and contact.** Ask them about **what a tag means or where a boundary lies**, whether a resource belongs on the site, and AI prompt hints. Taxonomy scope is an editorial decision.
+- **Editorial lead: Dr Camille Wortman.** You'll be given contact details for the editorial lead when you're set up with access. Ask the editorial lead about **what a tag means or where a boundary lies**, whether a resource belongs on the site, and AI prompt hints. Taxonomy scope is an editorial decision.
 - **Technical lead: Dan Chambers ([dan@whygriefmatters.org](mailto:dan@whygriefmatters.org)).** Contact them about access to the Studio, a **missing field or type, a slug change, an urgent site build, or anything that looks broken**.
 
 Elsewhere in these guides, "a developer" means the technical lead unless you've been told otherwise.
