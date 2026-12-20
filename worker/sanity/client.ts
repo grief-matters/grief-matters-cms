@@ -26,7 +26,8 @@ export function getReferenceTaxonomies(
 ): Promise<Record<TaxonomyRefField, RefDoc[]>> {
   const client = getSanityClient(env);
 
-  return client.fetch(groq`{
+  return client.fetch(
+    groq`{
     "lossRelationships": *[_type == 'lossRelationship']{_id, aiPromptHint, title, "description": shortDescription},
     "causesOfDeath": *[_type == 'causeOfDeath']{_id, aiPromptHint, title, "description": shortDescription},
     "themes": *[_type == 'theme']{_id, aiPromptHint, title, "description": shortDescription},
@@ -35,7 +36,12 @@ export function getReferenceTaxonomies(
     "griefTypes": *[_type == 'griefType']{_id, aiPromptHint, title, description},
     "emotionalStates": *[_type == 'emotionalState']{_id, aiPromptHint, title, description},
     "contentFunctions": *[_type == 'contentFunction']{_id, aiPromptHint, title, description},
-  }`);
+  }`,
+    {},
+    // Published terms only: drafts (unpublished terms or hint edits awaiting
+    // review) must never reach the prompt
+    { perspective: "published" },
+  );
 }
 
 export async function getOldestPublishedDocsByTypes(

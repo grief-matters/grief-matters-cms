@@ -38,6 +38,37 @@ const jinaTimeoutMs = 30000;
 // limit) rather than the target page. These fail every doc in the cycle, so
 // they must not be recorded against individual docs. 5xx is treated the same.
 const jinaProviderFailureStatuses = new Set([401, 402, 429]);
+// Pages that pass the length check but aren't the resource: bot checks,
+// CAPTCHAs, TLS errors and access-denied pages. Only checked on short pages,
+// since a real article can mention any of these phrases in passing.
+const junkContentPatterns: RegExp[] = [
+  /just a moment\.\.\./i,
+  /checking (if the site connection is secure|your browser)/i,
+  /verify(ing)? (that )?you are (a )?human/i,
+  /enable javascript and cookies to continue/i,
+  /attention required! \| cloudflare/i,
+  /\bcf-(browser-verification|chl)/i,
+  /are you a robot\?/i,
+  /complete the (security check|captcha)/i,
+  /(ssl|tls) (handshake|protocol|certificate) (failed|error)/i,
+  /err_ssl_/i,
+  /\b(access denied|403 forbidden)\b/i,
+];
+const junkCheckMaxChars = 3000;
+
+/**
+ * True when short fetched content looks like a bot check or error page rather
+ * than the resource itself.
+ *
+ * @param content
+ * @returns
+ */
+export function isJunkContent(content: string): boolean {
+  if (content.length > junkCheckMaxChars) {
+    return false;
+  }
+  return junkContentPatterns.some((pattern) => pattern.test(content));
+}
 
 /**
  * Polite robots.txt check. Returns a promise that resolves to a boolean
@@ -94,6 +125,8 @@ async function fetchJinaMarkdown(
         Authorization: `Bearer ${env.JINA_API_KEY}`,
         "User-Agent": userAgent,
         "X-User-Agent": userAgent,
+        // Image markdown is noise for review and costs tokens
+        "X-Retain-Images": "none",
       },
       signal: AbortSignal.timeout(jinaTimeoutMs),
     });
@@ -145,6 +178,10 @@ function normalizeFetchedContent(
     };
   }
 
+  if (isJunkContent(trimmed)) {
+    return { ok: false, reason: "junk_content" };
+  }
+
   if (trimmed.length > maxChar) {
     return { ok: true, content: trimmed.slice(0, maxChar), truncated: true };
   }
@@ -182,6 +219,15 @@ function getFailureFromProviderResult(
           ok: false,
           kind: "temporary_failure",
           detail: `jina_http:${result.httpCode}`,
+        };
+      }
+      if (result.httpCode === 451) {
+        // The publisher has opted out of AI readers (e.g. Parents.com,
+        // Verywell). Report it as its own reason so an editor checks it by hand.
+        return {
+          ok: false,
+          kind: "content_error",
+          detail: "publisher_opt_out:451",
         };
       }
       return {
