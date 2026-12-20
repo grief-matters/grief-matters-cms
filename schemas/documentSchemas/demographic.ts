@@ -6,6 +6,7 @@ import slugField from "../fields/slugField";
 import tagSearchAliasesField from "../fields/tagSearchAliasesField";
 import requiredSimpleDescriptionField from "../fields/requiredSimpleDescriptionField";
 import aiPromptHintField from "../fields/aiPromptHintField";
+import shortLabelField from "../fields/shortLabelField";
 
 export default defineType({
   name: "demographic",
@@ -37,6 +38,7 @@ export default defineType({
       description:
         "A preferred display title. Used when displayed outside of lists (e.g. as a page heading).",
     }),
+    shortLabelField,
     {
       ...slugField,
       options: {
