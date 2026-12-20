@@ -41,3 +41,5 @@
 # wrangler
 .wrangler
 worker-configuration.d.ts
+# AI reviewer dry-run output
+/reports/ai-review-dry-run
