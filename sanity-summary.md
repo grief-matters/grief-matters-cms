@@ -45,16 +45,17 @@ Different shape from other resources:
 
 Hierarchical content taxonomy. Supports self-referential nesting.
 
-| Field               | Type                               | Notes                                      |
-| ------------------- | ---------------------------------- | ------------------------------------------ |
-| `title`             | string                             | Required                                   |
-| `displayTitle`      | string                             | Nullable, alternative display name         |
-| `slug`              | slug                               | Used for URL generation                    |
-| `shortDescription`  | string                             | Nullable                                   |
-| `description`       | Portable Text                      | Nullable, rendered on category pages       |
-| `image`             | object `{ image, alt }`            | Nullable                                   |
-| `subtopics`         | array of references → `category`   | Self-referential. Creates tree structure   |
-| `featuredResources` | array of references → any resource | Dereferenced to `{ refType, refId }` pairs |
+| Field               | Type                               | Notes                                                                            |
+| ------------------- | ---------------------------------- | -------------------------------------------------------------------------------- |
+| `title`             | string                             | Required                                                                         |
+| `displayTitle`      | string                             | Nullable, alternative display name                                               |
+| `shortLabel`        | string                             | Nullable, plain-language name for filters, cards and links (falls back to title) |
+| `slug`              | slug                               | Used for URL generation                                                          |
+| `shortDescription`  | string                             | Nullable                                                                         |
+| `description`       | Portable Text                      | Nullable, rendered on category pages                                             |
+| `image`             | object `{ image, alt }`            | Nullable                                                                         |
+| `subtopics`         | array of references → `category`   | Self-referential. Creates tree structure                                         |
+| `featuredResources` | array of references → any resource | Dereferenced to `{ refType, refId }` pairs                                       |
 
 **Three hardcoded root categories** serve as top-level navigation:
 
