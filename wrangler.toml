@@ -40,4 +40,8 @@ id = "499ee3b1890b4da5964c9f69fe0c677d"
 preview_id = "d0d84aaa578941fdb955bd0c4b59b4f1"
 
 [triggers]
-crons = ["0 */6 * * *", "0 1-5,7-11,13-17,19-23 * * *"]
+# Crons paused. Wrangler leaves existing cron triggers in place when `crons`
+# is omitted, so an explicit empty list is needed to remove them on deploy.
+# To resume, restore the line below and delete `crons = []`.
+# crons = ["0 */6 * * *", "0 1-5,7-11,13-17,19-23 * * *"]
+crons = []
