@@ -246,6 +246,21 @@ async function reviewDoc(
     tokens: result.usage,
   };
 
+  if (result.contentIncomplete) {
+    // The model says the fetched page isn't the resource (bot check, error
+    // page, login wall). Treat it like a content skip: bump the audit stamp so
+    // the doc moves down the queue, and leave its tags alone for an editor.
+    sink.record({
+      ...lineBase,
+      outcome: "skipped",
+      success: false,
+      fieldCount: null,
+      latencyMs: Math.round(performance.now() - startedAt),
+      failureReason: "content_incomplete",
+    });
+    return getBaseMutationDescriptor(doc, stamp);
+  }
+
   if (result.review === null) {
     sink.record({
       ...lineBase,
@@ -297,6 +312,8 @@ async function reviewDoc(
     scoreOutcome: scoreBranch.scoreOutcome,
     qualityScore: scoreBranch.qualityScore,
     scoreTokens: scoreBranch.scoreTokens,
+    tagEvidence: result.evidence?.kept,
+    droppedTags: result.evidence?.dropped,
   });
 
   const hasChanges = fieldCount > 0;

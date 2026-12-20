@@ -21,7 +21,7 @@ AI_FLAGGED_REVIEW_DOC_LIMIT = 5
 # under ITPM (30K). Recompute if taxonomies grow significantly or the tier
 # changes. Formula: (ITPM - system - doc - headroom) * 4 chars/token.
 # this equates to around 8,000–12,000 words which should cover most scenarios
-AI_CONTENT_REVIEW_CONTENT_MIN_CHARS = 250
+AI_CONTENT_REVIEW_CONTENT_MIN_CHARS = 600
 AI_CONTENT_REVIEW_CONTENT_MAX_CHARS = 50000
 # Minimum spacing between Anthropic requests, to keep cumulative input tokens
 # under ITPM (30K/min). Formula: (per_request_input_tokens / ITPM) * 60_000.

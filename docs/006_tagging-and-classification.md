@@ -98,6 +98,119 @@ Appears **only** when Audience Role is _Supporter_ or _Professional_. It records
 - **Fewer, truer tags beat more, looser ones.** The warning limits exist because over-tagging dilutes every page a resource lands on.
 - **Tag for the reader's search, not the author's intent.** What would someone type or click to look for this?
 
+## The frozen tag list
+
+> **Important**
+>
+> The tag set was **frozen on 20 December 2026**. You can't add, merge or remove a tag without the editorial lead's sign-off, and a new tag must be checked against the tagging benchmark before anyone uses it. Labels, descriptions and AI hints can still change, because they don't change which tags exist.
+
+These are the 79 tags in the frozen set, listed by their CMS names. Visitors may see a different name. The Short Label is used on filters and links, and the Display Title is used as a page heading.
+
+**Loss Relationship (14)**
+
+- Child
+- Co-worker
+- Friend
+- Grandchild
+- Grandparent
+- Infertility
+- Miscarriage
+- Neonatal Loss
+- Parent
+- Pet
+- Pregnancy Termination
+- Sibling
+- Spouse or Partner
+- Stillbirth
+
+**Cause of Death (10)**
+
+- Alzheimer's Disease or Dementia
+- COVID-19
+- Cancer
+- Death in the Line of Duty
+- Homicide
+- Other or General Sudden, Traumatic Loss
+- Other or Unspecified Illness
+- Substance Abuse
+- Suicide
+- Vehicular
+
+**Grief Type (5)**
+
+- Ambiguous
+- Collective
+- Cumulative
+- Disenfranchised
+- Traumatic
+
+**Grief Phase (4)**
+
+- Acute
+- Anticipatory
+- Integrating
+- Prolonged
+
+**Emotional State (8)**
+
+- Anger
+- Anxiety and Fear
+- Guilt and Regret
+- Loneliness
+- Numbness and Shock
+- Relief
+- Sadness and Depression
+- Spiritual Distress
+
+**Theme (17)**
+
+- Addressing End of Life Concerns
+- Caregiving
+- Condolences and What to Say
+- Continuing Bonds
+- Conversations About Death
+- Faith and Spirituality
+- Funerals, Memorials and Rituals
+- Grief Fundamentals
+- Grief in the Workplace
+- Grief, Technology and Social Media
+- Handling the Estate
+- Holidays and Significant Dates
+- Mental Health
+- Mindfulness, Meditation & Healing Practices
+- Navigating Relationships While Grieving
+- Physical Effects of Grief
+- Resilience
+
+**Demographic (12)**
+
+- African American, Black
+- Asian American and Pacific Islander
+- Faith Based Communities
+- Indigenous Communities
+- Latino and Hispanic Americans
+- LGBTQ+ Community
+- Men
+- Military Community
+- Older Adults
+- People With Disabilities
+- Teens
+- Women
+
+**Content Function (9)**
+
+- Community and Connection
+- Coping Skills
+- Educational
+- Emotional Expression
+- Meaning Making
+- Practical and Logistical
+- Professional Help Seeking
+- Validation
+- Wellbeing
+
+"Physical Symptoms" is no longer an emotional state. Use the **Physical Effects of Grief** theme instead.
+
 ## When you hit a boundary question — stop and ask
 
 You _will_ run into genuinely hard calls:

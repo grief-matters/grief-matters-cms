@@ -21,6 +21,7 @@ import {
   getOutputSchemaForDocType,
   zDefaultReview,
   type AiReview,
+  type TagEvidence,
 } from "./schema";
 
 export type ReviewInput = { doc: SanityDocument; content: string };
@@ -58,6 +59,113 @@ function getValidAiReview<T extends AiReview>(
   }
 
   return result as T;
+}
+
+// Quotes shorter than this are too generic to show a concept is central
+const minQuoteChars = 20;
+
+/**
+ * Normalises text for quote matching: drops markdown link targets and
+ * formatting characters, straightens quotes and dashes, and collapses
+ * whitespace, so a quote copied from rendered text still matches the markdown.
+ *
+ * @param text
+ * @returns
+ */
+export function normalizeForQuoteMatch(text: string): string {
+  return text
+    .replace(/\]\([^)]*\)/g, "]")
+    .replace(/[*_`#>[\]|]/g, " ")
+    .replace(/[‘’ʼ]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/[–—]/g, "-")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+export type DroppedTag = {
+  field: string;
+  id: string;
+  reason: "no_evidence" | "quote_not_found" | "low_confidence";
+  quote?: string;
+};
+
+export type EvidenceCheck = {
+  /** Evidence for every tag that was kept. */
+  kept: TagEvidence[];
+  /** Tags removed by the check; low-confidence ones are for an editor to decide. */
+  dropped: DroppedTag[];
+};
+
+/**
+ * Keeps a reference tag only when the review gives evidence for it whose quote
+ * really appears in the fetched content and whose confidence isn't low. This
+ * is the code-side half of the quote gate: the model can't keep or add a tag
+ * on the strength of the existing document or a paraphrase.
+ *
+ * @param aiReview
+ * @param content
+ * @returns
+ */
+export function applyEvidenceCheck<T extends AiReview>(
+  aiReview: T,
+  content: string,
+): { review: T; evidence: EvidenceCheck } {
+  const evidenceList: TagEvidence[] =
+    "tagEvidence" in aiReview && Array.isArray(aiReview.tagEvidence)
+      ? aiReview.tagEvidence
+      : [];
+  const haystack = normalizeForQuoteMatch(content);
+  const result: Record<string, unknown> = { ...aiReview };
+  const kept: TagEvidence[] = [];
+  const dropped: DroppedTag[] = [];
+
+  for (const [key, value] of Object.entries(aiReview)) {
+    if (!isRefField(key) || !Array.isArray(value)) {
+      continue;
+    }
+
+    const keptIds: string[] = [];
+    for (const id of value as string[]) {
+      const evidence = evidenceList.find((e) => e.field === key && e.id === id);
+      if (!evidence) {
+        dropped.push({ field: key, id, reason: "no_evidence" });
+        continue;
+      }
+
+      const needle = normalizeForQuoteMatch(evidence.quote);
+      if (needle.length < minQuoteChars || !haystack.includes(needle)) {
+        dropped.push({
+          field: key,
+          id,
+          reason: "quote_not_found",
+          quote: evidence.quote,
+        });
+        continue;
+      }
+
+      if (evidence.confidence === "low") {
+        dropped.push({
+          field: key,
+          id,
+          reason: "low_confidence",
+          quote: evidence.quote,
+        });
+        continue;
+      }
+
+      kept.push(evidence);
+      keptIds.push(id);
+    }
+    result[key] = keptIds;
+  }
+
+  if (dropped.length > 0) {
+    logger.info("applyEvidenceCheck:dropped_tags", { dropped });
+  }
+
+  return { review: result as T, evidence: { kept, dropped } };
 }
 
 type MessageConfig = {
@@ -130,6 +238,9 @@ export type AiReviewResult = {
   review: AiReview | null;
   usage: AiReviewUsage | undefined;
   failureReason?: string;
+  /** True when the model reported the fetched content isn't the resource. */
+  contentIncomplete?: boolean;
+  evidence?: EvidenceCheck;
 };
 
 /**
@@ -208,7 +319,12 @@ export async function getAiReview(
     };
   }
 
-  const validParsed = getValidAiReview<AiReview>(parsed as AiReview, refDocs);
+  if ((parsed as AiReview).contentIncomplete === true) {
+    return { review: null, usage, contentIncomplete: true };
+  }
 
-  return { review: validParsed, usage };
+  const validParsed = getValidAiReview<AiReview>(parsed as AiReview, refDocs);
+  const checked = applyEvidenceCheck(validParsed, content);
+
+  return { review: checked.review, usage, evidence: checked.evidence };
 }

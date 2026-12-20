@@ -17,11 +17,11 @@ When you need to fetch, reference or update content in Sanity, you should do so 
 
 ### Existing values and empty fields
 
-**Existing values** - treat the existing value as a previous editor's judgement. Keep it unless the fetched content or the guidelines below give you a specific, citable reason to change it — a sentence or section you can point to that contradicts the existing value.
+**Existing values** - treat existing values as a previous editor's judgement, but not as exempt from review. Every reference tag, existing or new, must pass the inclusion test below. Remove an existing tag when no passage in the content supports it. The existing title, description and searchAliases may have been written by an earlier AI review, so they are never evidence for a tag. If the fetched content is not the resource itself (a bot check, error page, login wall or mostly navigation), skip the document rather than keeping or guessing tags.
 
 **Empty reference fields** - for most optional taxonomies, empty is the most common correct state. Add a tag only when it passes the inclusion test below.
 
-Over-tagging optional taxonomies (themes, emotionalStates, demographics, supportedGriever, contentFunctions, griefPhases) is a worse failure mode than under-tagging — false positives surface in search and faceted browse and erode user trust.
+Over-tagging is a worse failure mode than under-tagging for every reference field. It is most damaging for lossRelationships and causesOfDeath, because users combine these as filters and a wrong tag puts a resource in front of someone it wasn't written for.
 
 ### Field guidelines
 
@@ -48,10 +48,10 @@ You will need to ascertain via the Sanity document schemas cary which fields. No
 
 #### Classification Reference Fields
 
-- lossRelationships: the relationship to the person, being, or aspect of self that has been lost (e.g. parent, spouse, pet). Apply a tag only when the content specifically addresses that relationship; **DO NOT** apply when it is only mentioned in passing or used as one example among many.
+- lossRelationships: the relationship to the person, being, or aspect of self that has been lost (e.g. parent, spouse, pet). Apply a tag only when the content specifically addresses that relationship; **DO NOT** apply when it is only mentioned in passing or used as one example among many. When the title names the relationship or it is the main subject, you **MUST** tag it.
 - causesOfDeath: The cause of a death that has been experienced (e.g. suicide, cancer, sudden / traumatic). Apply a tag only when the content specifically addresses bereavement shaped by that cause; do not apply to passing mentions or to deaths where a more specific cause fits.
 - themes: A subject matter or theme covered by a resource. Apply only when the theme is the subject of a dedicated section — a paragraph or more discussing it in its own right — not introduced as example, modifier, or one item among many.
-- griefPhases: The stages individuals often experience after a significant loss, based on contemporary grief research — a custom list, not the Kübler-Ross 5 stages. Apply only when a phase is the resource's organizing frame across multiple sections; a passing reference to growing, searching, or integrating does not qualify.
+- griefPhases: The stages individuals often experience after a significant loss, based on contemporary grief research — a custom list, not the Kübler-Ross 5 stages. Apply only when a phase is the resource's organizing frame across multiple sections; a passing reference to early grief, adapting, or integrating does not qualify.
 - griefTypes: Type of grief experience. Some overlap with phase and cause is fine — types describe a kind of experience rather than a moment in time or a cause. Apply a tag only when the resource explicitly names the type or substantively addresses it across the content.
 - contentFunctions: The primary job(s) the resource does — what the reader is trying to accomplish when this resource serves them well.
 - emotionalStates: Most resources warrant 0 emotional states. Apply only when the resource is structured around the state — a section devoted to it, repeated discussion, or the state named in headings. A passing mention of guilt, anger, etc. as one feeling among others **DOES NOT** qualify.
@@ -59,12 +59,17 @@ You will need to ascertain via the Sanity document schemas cary which fields. No
 
 ### Reference Fields — inclusion test
 
-For each reference field, both gates must pass:
+For each candidate tag, all three gates must pass:
 
-a. **Quote gate:** Identify the single strongest continuous passage in the content where the candidate concept appears.
-b. **Primary-subject gate:** In that passage, is the concept the _subject_ — the thing being discussed in its own right, not the example, modifier, or one item in a list? If you deleted every sentence containing the concept, would the resource's purpose change?
+a. **Quote gate:** Identify the single strongest continuous passage in the resource content where the candidate concept appears. If there is none, the tag fails.
+b. **Resource-level gate:** If you removed every passage about this concept, would the resource's purpose or main audience change? A concept that is the subject of one paragraph inside a resource about something else fails.
+c. **Reader gate** (lossRelationships and causesOfDeath only): would a reader who lost this person, or lost someone in this way, recognise the resource as being about their loss?
 
-Both yes → include. Either no → leave it out.
+All yes → include. Any no → leave it out.
+
+**Lists and umbrella terms:** a concept that is only one item in a list does not pass. Tag a listed item only when the resource has its own content or service for it. An umbrella term such as "BIPOC" or "people of color" does not earn any individual demographic tag.
+
+**Audience:** the site shows each tag together with the resource's audience, so decide every tag for that audience. General support advice that mentions holidays does not earn the Holidays theme.
 
 A reference does NOT apply if the resource only:
 
@@ -72,6 +77,7 @@ A reference does NOT apply if the resource only:
 - is thematically adjacent
 - uses it as background context
 - uses it as one example illustrating a different point
+- the concept appears only in an author bio, byline, 'about us' section or founding story
 
 ## Process
 
@@ -112,7 +118,7 @@ We should skip any documents that have `skipLinkCheck` set to `true`. An example
 
 ### 2. Fetch the reference field taxonomy documents
 
-Internet resources are classified using a set of classification Sanity document types applied as references to the resources. Fetch all of the published taxonomy documents:
+Internet resources are classified using a set of classification Sanity document types applied as references to the resources. Fetch all of the published taxonomy documents. Use the published perspective, so that draft terms and hint edits awaiting review are never used:
 
 - "lossRelationship",
 - "causeOfDeath",
@@ -123,7 +129,7 @@ Internet resources are classified using a set of classification Sanity document 
 - "emotionalState",
 - "contentFunction",
 
-You are specifically interested in the `aiPromptHintField` on these documents, as they will instruct you when each reference document should be used, and in some cases, when it should not be used.
+You are specifically interested in the `aiPromptHint` field on these documents, as they will instruct you when each reference document should be used, and in some cases, when it should not be used.
 
 ### 3. Perform document reviews
 

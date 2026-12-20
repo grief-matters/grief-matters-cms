@@ -1,6 +1,7 @@
 import { generateSanityDocKey } from "../sanity/utils";
 import { logger } from "../utils/logger";
-import type { AiReviewUsage } from "./ai-review";
+import type { AiReviewUsage, DroppedTag } from "./ai-review";
+import type { TagEvidence } from "./schema";
 
 export type ReviewOutcome =
   | "ai_success"
@@ -35,6 +36,10 @@ export type ReportLine = {
   scoreOutcome?: ScoreOutcome;
   qualityScore?: number;
   scoreTokens?: AiReviewUsage;
+  /** Quote and confidence behind each tag in the draft, for the editor. */
+  tagEvidence?: TagEvidence[];
+  /** Tags the evidence check removed, including low-confidence ones to decide by hand. */
+  droppedTags?: DroppedTag[];
 };
 
 const TTL_SECONDS = 90 * 24 * 60 * 60;

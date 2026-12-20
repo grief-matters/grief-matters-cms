@@ -2,6 +2,7 @@ import z from "zod";
 
 import { days, timezones } from "../../shared/datetime";
 import { contactTypes } from "../../shared/contact-type";
+import { taxonomyRefFields } from "../../shared/internet-resource";
 
 import type { InternetResourceType } from "../../shared/internet-resource";
 
@@ -28,6 +29,7 @@ const zReviewBaseFields = z.object({
   searchAliases: z.array(z.string()).nullable(),
   paywalled: z.boolean().nullable(),
   registrationRequired: z.boolean().nullable(),
+  contentIncomplete: z.boolean(),
 });
 
 // Reference fields (i.e. fields referencing other Sanity documents)
@@ -53,6 +55,27 @@ export const zAllRefs = z.object({
   ...zContentFunctionRefs.shape,
   ...zEmotionalStateRefs.shape,
 });
+
+// One entry per tag returned in a reference field. Checked in code: the quote
+// must appear in the fetched content, and low-confidence tags are held back
+// for an editor rather than applied.
+export const zTagEvidence = z.object({
+  field: z.enum(taxonomyRefFields),
+  id: z.string(),
+  quote: z.string(),
+  confidence: z.enum(["high", "medium", "low"]),
+});
+export type TagEvidence = z.infer<typeof zTagEvidence>;
+
+const zTagEvidenceField = z.object({
+  tagEvidence: z.array(zTagEvidence),
+});
+
+/** Review keys that describe the review itself and never go into a draft. */
+export const reviewMetaKeys: ReadonlySet<string> = new Set([
+  "contentIncomplete",
+  "tagEvidence",
+]);
 
 // Fields not used by all types
 const zAiAvailability = z.object({
@@ -87,12 +110,14 @@ const zAudienceField = z.object({
 export const zDefaultReview = z.object({
   ...zReviewBaseFields.shape,
   ...zAllRefs.shape,
+  ...zTagEvidenceField.shape,
   ...zAudienceField.shape,
 });
 
 const zAppReview = z.object({
   ...zReviewBaseFields.shape,
   ...zAllRefs.shape,
+  ...zTagEvidenceField.shape,
 });
 
 const zCrisisResourceReview = z.object({
@@ -104,6 +129,7 @@ const zEssentialServiceReview = z.object({
   ...zReviewBaseFields.shape,
   ...zThemeRefs.shape,
   ...zDemographicRefs.shape,
+  ...zTagEvidenceField.shape,
   ...zContactMethodsField.shape,
 });
 

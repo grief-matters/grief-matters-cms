@@ -4,10 +4,11 @@ import type { Any, AttributeSet } from "@sanity/client";
 
 import { isRefField } from "../../shared/internet-resource";
 import type { ContactType } from "../../shared/contact-type";
-import type {
-  AiContactMethod,
-  AiAvailability,
-  AiReview,
+import {
+  reviewMetaKeys,
+  type AiContactMethod,
+  type AiAvailability,
+  type AiReview,
 } from "../ai-content-review/schema";
 
 export type RefDoc = {
@@ -123,7 +124,7 @@ export function getDraftDocumentFromAiReview(
   };
 
   for (const [key, value] of Object.entries(review)) {
-    if (value === null) {
+    if (value === null || reviewMetaKeys.has(key)) {
       continue;
     }
 
