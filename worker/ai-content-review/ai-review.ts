@@ -61,8 +61,9 @@ function getValidAiReview<T extends AiReview>(
   return result as T;
 }
 
-// Quotes shorter than this are too generic to show a concept is central
-const minQuoteChars = 20;
+// Short list entries ("Siblings", "Death of a Parent") are valid evidence for
+// a dedicated group, so only reject quotes too short to locate reliably
+const minQuoteChars = 6;
 
 /**
  * Normalises text for quote matching: drops markdown link targets and
