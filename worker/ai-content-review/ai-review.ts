@@ -85,6 +85,35 @@ export function normalizeForQuoteMatch(text: string): string {
     .toLowerCase();
 }
 
+/**
+ * True when the quote appears in the normalised content. A quote the model
+ * shortened with an ellipsis ("…" or "...") matches when every part appears,
+ * in order.
+ *
+ * @param quote
+ * @param haystack content already passed through `normalizeForQuoteMatch`
+ * @returns
+ */
+export function quoteAppearsIn(quote: string, haystack: string): boolean {
+  const parts = quote
+    .split(/\.{3}|…/)
+    .map(normalizeForQuoteMatch)
+    .filter((part) => part.length > 0);
+  if (parts.length === 0 || parts.every((p) => p.length < minQuoteChars)) {
+    return false;
+  }
+
+  let from = 0;
+  for (const part of parts) {
+    const at = haystack.indexOf(part, from);
+    if (at === -1) {
+      return false;
+    }
+    from = at + part.length;
+  }
+  return true;
+}
+
 export type DroppedTag = {
   field: string;
   id: string;
@@ -135,8 +164,7 @@ export function applyEvidenceCheck<T extends AiReview>(
         continue;
       }
 
-      const needle = normalizeForQuoteMatch(evidence.quote);
-      if (needle.length < minQuoteChars || !haystack.includes(needle)) {
+      if (!quoteAppearsIn(evidence.quote, haystack)) {
         dropped.push({
           field: key,
           id,
