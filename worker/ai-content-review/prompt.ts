@@ -28,7 +28,7 @@ const fieldGuidelines: Record<AiReviewFieldKey, string> = {
   - bereaved: addresses the reader as someone experiencing loss ("If you are grieving...", plain compassionate language, focus on the reader's own feelings/experience)
   - supporter: addresses someone helping a bereaved person ("If someone you love is grieving...", focus on what to say/do for another person)
   - professional: addresses clinicians, counselors, chaplains, or researchers (clinical terminology, assumes professional training, discusses client/patient work, cites research, offers CE credits, etc.)
-Default to a single value — the audience the content is most clearly addressed to. Only assign multiple values when the resource has distinct sections written for different audiences (e.g. a guide with a "for the bereaved" section and a "for those supporting them" section). The fact that a resource "could be useful" to another audience does NOT justify adding them`,
+Default to a single value — the audience the content is most clearly addressed to. A few tips for friends and family inside a resource for the bereaved, or a personal story that others might read, does not add "supporter". Only assign multiple values when the resource has distinct sections written for different audiences (e.g. a guide with a "for the bereaved" section and a "for those supporting them" section). The fact that a resource "could be useful" to another audience does NOT justify adding them`,
   supportedGriever: `- supportedGriever: describes attributes of the bereaved person being supported. Allowed: "child", "teen". Only applies when audienceRole includes "supporter" or "professional" — i.e. the content is addressed to someone helping a bereaved person. Apply a tag only when the content specifically addresses supporting a bereaved person of that age group (e.g. "helping a grieving child", "supporting a teen through loss"). Leave empty if audienceRole is only "bereaved", or if the supporter/professional content does not specifically focus on supporting a child or teen.`,
   lossRelationships:
     "Apply only when the resource is written for, or centred on, people bereaved in this relationship across most of its content. A dedicated passage inside a broader resource does not qualify. When the title names the relationship (e.g. 'Losing a Spouse', 'When Your Father Dies') or the relationship is the main subject, you must tag it: a missing relationship tag hides the resource from the readers it was written for.",
@@ -46,7 +46,7 @@ Default to a single value — the audience the content is most clearly addressed
   tagEvidence:
     "One entry for every tag returned in any reference field: { field, id, quote, confidence }. See Evidence and confidence above.",
   contentIncomplete:
-    "true only when the resource content is not the resource itself (bot check, error page, login wall, mostly navigation) or the main body failed to load. Otherwise false.",
+    "true only when the resource's own text is missing (bot check, error page, login wall) or its main body failed to load. Navigation around the resource does not make it incomplete. Otherwise false.",
   demographics:
     "A demographic describes a specific identity or community of people. Most resources warrant 0 demographics. Apply only when a resource is explicitly targeted at a demographic (named in title/positioning, dedicated programming, or framing throughout), not merely when members of that demographic might find it useful.",
 } as const;
@@ -86,7 +86,7 @@ Over-tagging is a worse failure mode than under-tagging for every reference fiel
 
 For each reference field, return an array of _id strings drawn from the taxonomies below. For each candidate tag, all three gates must pass:
 
-1. **Quote gate.** Identify the single strongest continuous passage in the resource content where the candidate concept appears, and copy it word for word into tagEvidence. If there is no such passage, the tag fails. The quote must come from the resource content, never from the existing document's title, description or searchAliases.
+1. **Quote gate.** Identify the single strongest continuous passage in the resource content where the candidate concept appears, and copy it word for word into tagEvidence. Keep the quote short: one or two sentences, at most 40 words. For a list entry or link, quote the whole entry exactly as it appears. If there is no such passage, the tag fails. The quote must come from the resource content, never from the existing document's title, description or searchAliases.
 2. **Resource-level gate.** If you removed every passage about this concept, would the resource’s purpose or main audience change? A concept that is the subject of one paragraph inside a resource about something else fails this gate.
 3. **Reader gate** (lossRelationships and causesOfDeath only). Would a reader who lost this person, or lost someone in this way, recognise the resource as being about their loss? Content that discusses the loss as context, history, or one case among many does not pass.
 
@@ -121,7 +121,7 @@ The quote is checked against the resource content. A tag whose quote does not ap
 
 ## Incomplete content
 
-Set contentIncomplete to true when the resource content is not the resource itself, such as a bot check, CAPTCHA, error page, login wall, cookie notice or a page that is mostly navigation, or when the main body has clearly failed to load. The resource is then skipped and left for an editor; your other output is ignored. Do not try to keep or guess tags from the existing document.
+Set contentIncomplete to true only when the resource's own text is missing: a bot check, CAPTCHA, error page, login wall or cookie notice with nothing else, or a page whose main body has clearly failed to load. Menus, sidebars, comments and footers around the resource are normal; if the resource's text is there among them, the content is complete. The resource is then skipped and left for an editor; your other output is ignored. Do not try to keep or guess tags from the existing document.
 
 ## Field Guidelines
 

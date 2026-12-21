@@ -174,7 +174,7 @@ function normalizeFetchedContent(
   if (trimmed.length < minChar) {
     return {
       ok: false,
-      reason: `content less than specified min chars '${minChar}'`,
+      reason: `content less than specified min chars '${minChar}' (got ${trimmed.length})`,
     };
   }
 

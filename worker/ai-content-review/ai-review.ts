@@ -61,8 +61,9 @@ function getValidAiReview<T extends AiReview>(
   return result as T;
 }
 
-// Quotes shorter than this are too generic to show a concept is central
-const minQuoteChars = 20;
+// Short list entries ("Siblings", "Death of a Parent") are valid evidence for
+// a dedicated group, so only reject quotes too short to locate reliably
+const minQuoteChars = 6;
 
 /**
  * Normalises text for quote matching: drops markdown link targets and
@@ -82,6 +83,35 @@ export function normalizeForQuoteMatch(text: string): string {
     .replace(/\s+/g, " ")
     .trim()
     .toLowerCase();
+}
+
+/**
+ * True when the quote appears in the normalised content. A quote the model
+ * shortened with an ellipsis ("…" or "...") matches when every part appears,
+ * in order.
+ *
+ * @param quote
+ * @param haystack content already passed through `normalizeForQuoteMatch`
+ * @returns
+ */
+export function quoteAppearsIn(quote: string, haystack: string): boolean {
+  const parts = quote
+    .split(/\.{3}|…/)
+    .map(normalizeForQuoteMatch)
+    .filter((part) => part.length > 0);
+  if (parts.length === 0 || parts.every((p) => p.length < minQuoteChars)) {
+    return false;
+  }
+
+  let from = 0;
+  for (const part of parts) {
+    const at = haystack.indexOf(part, from);
+    if (at === -1) {
+      return false;
+    }
+    from = at + part.length;
+  }
+  return true;
 }
 
 export type DroppedTag = {
@@ -134,8 +164,7 @@ export function applyEvidenceCheck<T extends AiReview>(
         continue;
       }
 
-      const needle = normalizeForQuoteMatch(evidence.quote);
-      if (needle.length < minQuoteChars || !haystack.includes(needle)) {
+      if (!quoteAppearsIn(evidence.quote, haystack)) {
         dropped.push({
           field: key,
           id,
@@ -179,7 +208,9 @@ type MessageConfig = {
 const messageConfigDefaults: MessageConfig = {
   thinking: { type: "adaptive" },
   model: "claude-sonnet-5",
-  maxTokens: 4000,
+  // Adaptive thinking and the per-tag evidence quotes share this budget. At
+  // 4000, 18 of 50 benchmark reviews were cut off mid-output (max_tokens).
+  maxTokens: 16000,
   outputSchema: zDefaultReview,
   effort: "high",
 };
