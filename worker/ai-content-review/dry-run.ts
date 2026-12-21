@@ -50,6 +50,9 @@ type DryRunLine = {
     | "ai_failed"
     | "not_found";
   detail?: string;
+  /** Start of the fetched content, when the model called it incomplete. */
+  contentPreview?: string;
+  contentChars?: number;
   /** Tag titles per reference field: existing, proposed and the difference. */
   fields?: Partial<Record<TaxonomyRefField, FieldDiff>>;
   tagEvidence?: TagEvidence[];
@@ -240,7 +243,12 @@ async function main() {
     }
 
     if (result.contentIncomplete) {
-      lines.push({ ...base, outcome: "content_incomplete" });
+      lines.push({
+        ...base,
+        outcome: "content_incomplete",
+        contentChars: action.content.length,
+        contentPreview: action.content.slice(0, 1500),
+      });
       continue;
     }
     if (result.review === null) {

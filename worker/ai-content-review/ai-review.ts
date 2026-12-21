@@ -179,7 +179,9 @@ type MessageConfig = {
 const messageConfigDefaults: MessageConfig = {
   thinking: { type: "adaptive" },
   model: "claude-sonnet-5",
-  maxTokens: 4000,
+  // Adaptive thinking and the per-tag evidence quotes share this budget. At
+  // 4000, 18 of 50 benchmark reviews were cut off mid-output (max_tokens).
+  maxTokens: 16000,
   outputSchema: zDefaultReview,
   effort: "high",
 };
