@@ -8,10 +8,14 @@
  *
  *   npm run ai-review-dry-run -- --ids ids.txt [--out path.json] [--gap 20000]
  *   npm run ai-review-dry-run -- id1 id2 id3
+ *   npm run ai-review-dry-run -- --ids ids.txt --fetch-only
  *
  * `--ids` takes a file with one id per line, or a JSON array of ids.
- * Needs SANITY_API_AUTH_TOKEN (read access is enough), ANTHROPIC_API_KEY and
- * JINA_API_KEY.
+ * `--fetch-only` checks that each page can be read, the same way the cron
+ * reads it, without calling the AI: each line says `readable` or why not, with
+ * the length and start of the text. Use it to vet a benchmark set cheaply.
+ * Needs SANITY_API_AUTH_TOKEN (read access is enough) and JINA_API_KEY, plus
+ * ANTHROPIC_API_KEY unless `--fetch-only` is given.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -44,13 +48,14 @@ type DryRunLine = {
   title: string | null;
   resourceUrl: string | null;
   outcome:
+    | "readable"
     | "reviewed"
     | "content_skipped"
     | "content_incomplete"
     | "ai_failed"
     | "not_found";
   detail?: string;
-  /** Start of the fetched content, when the model called it incomplete. */
+  /** Start of the fetched content, for fetch-only runs and incomplete pages. */
   contentPreview?: string;
   contentChars?: number;
   /** Tag titles per reference field: existing, proposed and the difference. */
@@ -95,6 +100,7 @@ function parseArgs(argv: string[]) {
   const ids: string[] = [];
   let out = `reports/ai-review-dry-run/${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
   let gapMs: number | undefined;
+  let fetchOnly = false;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -106,6 +112,8 @@ function parseArgs(argv: string[]) {
       ids.push(...list.filter(Boolean));
     } else if (arg === "--out") {
       out = argv[++i];
+    } else if (arg === "--fetch-only") {
+      fetchOnly = true;
     } else if (arg === "--gap") {
       gapMs = Number(argv[++i]);
     } else {
@@ -118,6 +126,7 @@ function parseArgs(argv: string[]) {
     ids: [...new Set(ids.map((id) => id.replace(/^drafts\./, "")))],
     out,
     gapMs,
+    fetchOnly,
   };
 }
 
@@ -136,7 +145,7 @@ function sleep(ms: number) {
 }
 
 async function main() {
-  const { ids, out, gapMs } = parseArgs(process.argv.slice(2));
+  const { ids, out, gapMs, fetchOnly } = parseArgs(process.argv.slice(2));
   if (ids.length === 0) {
     console.error("No resource ids given. Pass ids or --ids <file>.");
     process.exit(1);
@@ -148,11 +157,10 @@ async function main() {
     ...process.env,
   } as Record<string, string | undefined>;
 
-  for (const key of [
-    "SANITY_API_AUTH_TOKEN",
-    "ANTHROPIC_API_KEY",
-    "JINA_API_KEY",
-  ]) {
+  const requiredKeys = fetchOnly
+    ? ["SANITY_API_AUTH_TOKEN", "JINA_API_KEY"]
+    : ["SANITY_API_AUTH_TOKEN", "ANTHROPIC_API_KEY", "JINA_API_KEY"];
+  for (const key of requiredKeys) {
     if (!env[key]) {
       console.error(`Missing ${key} (set it in .dev.vars or the environment).`);
       process.exit(1);
@@ -180,9 +188,9 @@ async function main() {
     perspective: "published",
   });
 
-  const taxonomies = await getReferenceTaxonomies(workerEnv);
+  const taxonomies = fetchOnly ? null : await getReferenceTaxonomies(workerEnv);
   const titleById = new Map<string, string>();
-  for (const docs of Object.values(taxonomies) as RefDoc[][]) {
+  for (const docs of Object.values(taxonomies ?? {}) as RefDoc[][]) {
     for (const doc of docs) {
       titleById.set(doc._id, doc.title);
     }
@@ -222,6 +230,16 @@ async function main() {
         ...base,
         outcome: "content_skipped",
         detail: action.detail,
+      });
+      continue;
+    }
+
+    if (fetchOnly || !taxonomies) {
+      lines.push({
+        ...base,
+        outcome: "readable",
+        contentChars: action.content.length,
+        contentPreview: action.content.slice(0, 400),
       });
       continue;
     }
