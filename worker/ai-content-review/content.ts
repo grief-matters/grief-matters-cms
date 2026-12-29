@@ -55,6 +55,25 @@ const junkContentPatterns: RegExp[] = [
   /\b(access denied|403 forbidden)\b/i,
 ];
 const junkCheckMaxChars = 3000;
+// Jina answers 200 even when the target page errors, and says so in a header
+// line above the page text, e.g. "Warning: Target URL returned error 404: Not
+// Found". The text after it is the error page, so it isn't worth reviewing.
+const jinaTargetErrorPattern = /^Warning: Target URL returned error (\d{3})/m;
+const jinaContentMarker = "Markdown Content:";
+
+/**
+ * The HTTP status of the target page when Jina reports that it errored, or
+ * null. Only the header part above the page text is checked.
+ *
+ * @param content
+ * @returns
+ */
+export function getJinaTargetError(content: string): number | null {
+  const markerIndex = content.indexOf(jinaContentMarker);
+  const header = markerIndex === -1 ? content : content.slice(0, markerIndex);
+  const match = header.match(jinaTargetErrorPattern);
+  return match ? Number(match[1]) : null;
+}
 
 /**
  * True when short fetched content looks like a bot check or error page rather
@@ -254,6 +273,18 @@ async function fetchContentForUrl(
     return {
       ok: false,
       failure: getFailureFromProviderResult(contentFetcherResult),
+    };
+  }
+
+  const targetError = getJinaTargetError(contentFetcherResult.content);
+  if (targetError !== null) {
+    return {
+      ok: false,
+      failure: {
+        ok: false,
+        kind: "content_error",
+        detail: `target_http_error:${targetError}`,
+      },
     };
   }
 
