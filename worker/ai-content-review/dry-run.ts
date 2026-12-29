@@ -9,16 +9,23 @@
  *   npm run ai-review-dry-run -- --ids ids.txt [--out path.json] [--gap 20000]
  *   npm run ai-review-dry-run -- id1 id2 id3
  *   npm run ai-review-dry-run -- --ids ids.txt --fetch-only
+ *   npm run ai-review-dry-run -- --ids ids.txt --pages pages/ --model claude-sonnet-5-6
  *
  * `--ids` takes a file with one id per line, or a JSON array of ids.
  * `--fetch-only` checks that each page can be read, the same way the cron
  * reads it, without calling the AI: each line says `readable` or why not, with
  * the length and start of the text. Use it to vet a benchmark set cheaply.
+ * `--pages <dir>` saves each page's text there as `<id>.md` the first time it
+ * is fetched, and reads it back on later runs instead of fetching again, so
+ * several runs see exactly the same text.
+ * `--model <id>` reviews every resource with that model instead of the
+ * per-type default. Each line records its token usage, and the file records
+ * the totals, so runs can be compared on cost as well as tags.
  * Needs SANITY_API_AUTH_TOKEN (read access is enough) and JINA_API_KEY, plus
  * ANTHROPIC_API_KEY unless `--fetch-only` is given.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, join } from "node:path";
 import { createClient } from "@sanity/client";
 import type { SanityDocument } from "sanity";
 
@@ -28,7 +35,7 @@ import {
 } from "../../shared/internet-resource";
 import { getReferenceTaxonomies } from "../sanity/client";
 import type { RefDoc } from "../sanity/utils";
-import { getAiReview, type DroppedTag } from "./ai-review";
+import { getAiReview, type AiReviewUsage, type DroppedTag } from "./ai-review";
 import {
   getDocumentActionFromContentResult,
   getDocumentContent,
@@ -55,6 +62,9 @@ type DryRunLine = {
     | "ai_failed"
     | "not_found";
   detail?: string;
+  /** Whether the page text came from the `--pages` folder or a new fetch. */
+  contentSource?: "saved" | "fetched";
+  usage?: AiReviewUsage;
   /** Start of the fetched content, for fetch-only runs and incomplete pages. */
   contentPreview?: string;
   contentChars?: number;
@@ -101,6 +111,8 @@ function parseArgs(argv: string[]) {
   let out = `reports/ai-review-dry-run/${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
   let gapMs: number | undefined;
   let fetchOnly = false;
+  let pagesDir: string | undefined;
+  let model: string | undefined;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -114,6 +126,10 @@ function parseArgs(argv: string[]) {
       out = argv[++i];
     } else if (arg === "--fetch-only") {
       fetchOnly = true;
+    } else if (arg === "--pages") {
+      pagesDir = argv[++i];
+    } else if (arg === "--model") {
+      model = argv[++i];
     } else if (arg === "--gap") {
       gapMs = Number(argv[++i]);
     } else {
@@ -127,6 +143,8 @@ function parseArgs(argv: string[]) {
     out,
     gapMs,
     fetchOnly,
+    pagesDir,
+    model,
   };
 }
 
@@ -145,7 +163,9 @@ function sleep(ms: number) {
 }
 
 async function main() {
-  const { ids, out, gapMs, fetchOnly } = parseArgs(process.argv.slice(2));
+  const { ids, out, gapMs, fetchOnly, pagesDir, model } = parseArgs(
+    process.argv.slice(2),
+  );
   if (ids.length === 0) {
     console.error("No resource ids given. Pass ids or --ids <file>.");
     process.exit(1);
@@ -222,9 +242,26 @@ async function main() {
       resourceUrl: (doc.resourceUrl as string | undefined) ?? null,
     };
 
-    const action = getDocumentActionFromContentResult(
-      await getDocumentContent(workerEnv, doc),
-    );
+    const pagePath = pagesDir
+      ? join(pagesDir, `${doc._id.replace(/[^\w.-]/g, "_")}.md`)
+      : undefined;
+    let contentSource: "saved" | "fetched" = "fetched";
+    let action;
+    if (pagePath && existsSync(pagePath)) {
+      action = {
+        action: "review" as const,
+        content: readFileSync(pagePath, "utf8"),
+      };
+      contentSource = "saved";
+    } else {
+      action = getDocumentActionFromContentResult(
+        await getDocumentContent(workerEnv, doc),
+      );
+      if (pagePath && action.action === "review") {
+        mkdirSync(dirname(pagePath), { recursive: true });
+        writeFileSync(pagePath, action.content);
+      }
+    }
     if (action.action !== "review") {
       lines.push({
         ...base,
@@ -238,6 +275,7 @@ async function main() {
       lines.push({
         ...base,
         outcome: "readable",
+        contentSource,
         contentChars: action.content.length,
         contentPreview: action.content.slice(0, 400),
       });
@@ -250,11 +288,14 @@ async function main() {
 
     let result;
     try {
-      result = await getAiReview(workerEnv, doc, action.content, taxonomies);
+      result = await getAiReview(workerEnv, doc, action.content, taxonomies, {
+        model,
+      });
     } catch (error) {
       lines.push({
         ...base,
         outcome: "ai_failed",
+        contentSource,
         detail: error instanceof Error ? error.message : String(error),
       });
       continue;
@@ -264,6 +305,8 @@ async function main() {
       lines.push({
         ...base,
         outcome: "content_incomplete",
+        contentSource,
+        usage: result.usage,
         contentChars: action.content.length,
         contentPreview: action.content.slice(0, 1500),
       });
@@ -273,6 +316,8 @@ async function main() {
       lines.push({
         ...base,
         outcome: "ai_failed",
+        contentSource,
+        usage: result.usage,
         detail: result.failureReason,
       });
       continue;
@@ -297,6 +342,8 @@ async function main() {
     lines.push({
       ...base,
       outcome: "reviewed",
+      contentSource,
+      usage: result.usage,
       fields,
       tagEvidence: result.evidence?.kept,
       droppedTags: result.evidence?.dropped.map((d) => ({
@@ -308,11 +355,32 @@ async function main() {
     });
   }
 
+  const totalUsage: AiReviewUsage = {
+    input: 0,
+    output: 0,
+    cacheCreation: 0,
+    cacheRead: 0,
+  };
+  for (const line of lines) {
+    if (line.usage) {
+      totalUsage.input += line.usage.input;
+      totalUsage.output += line.usage.output;
+      totalUsage.cacheCreation += line.usage.cacheCreation;
+      totalUsage.cacheRead += line.usage.cacheRead;
+    }
+  }
+
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(
     out,
     JSON.stringify(
-      { ranAt: new Date().toISOString(), count: lines.length, lines },
+      {
+        ranAt: new Date().toISOString(),
+        model: fetchOnly ? null : (model ?? "per-type default"),
+        count: lines.length,
+        usage: totalUsage,
+        lines,
+      },
       null,
       2,
     ),

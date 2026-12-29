@@ -285,6 +285,8 @@ export type AiReviewResult = {
  * @param doc
  * @param content
  * @param refDocs
+ * @param options `model` overrides the per-type model (used by the dry run
+ *   to compare models on the same pages)
  * @returns
  */
 export async function getAiReview(
@@ -292,6 +294,7 @@ export async function getAiReview(
   doc: SanityDocument,
   content: string,
   refDocs: Record<TaxonomyRefField, RefDoc[]>,
+  options: { model?: Model } = {},
 ): Promise<AiReviewResult> {
   const client = getClaudeClient(env);
   const { _createdAt, _id, _rev, _updatedAt, ...restDoc } = doc;
@@ -303,7 +306,7 @@ export async function getAiReview(
   );
 
   const response = await client.messages.parse({
-    model: messageConfig.model,
+    model: options.model ?? messageConfig.model,
     max_tokens: messageConfig.maxTokens,
     thinking: messageConfig.thinking,
     output_config: {
